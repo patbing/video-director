@@ -191,7 +191,7 @@ async function chatJson(rt: Runtime, system: string, user: unknown) {
 }
 
 async function image(rt: Runtime, prompt: string) {
-    const res = await rt.pollinations("/v1/images/generations", post({ model: IMAGE_MODEL, prompt, size: `${SIZE.w}x${SIZE.h}`, seed: -1, response_format: "url" }));
+    const res = await rt.pollinations("/v1/images/generations", post({ model: IMAGE_MODEL, prompt, size: `${SIZE.w}x${SIZE.h}`, seed: newSeed(), response_format: "url" }));
     const url = (await ok(res).json()).data?.[0]?.url;
     if (!url) throw new Error("image generation returned no URL");
     return url as string;
@@ -212,6 +212,10 @@ async function ffmpeg(rt: Runtime, args: { sources: string[]; args: string[]; ou
     if (result?.isError || !link) throw new Error(textOf(result) || "runFfmpeg returned no file");
     return link as string;
 }
+
+// A fresh seed per still, so a rerun or a fix makes a new take instead of a cached one
+// (for images, seed -1 maps to a fixed seed).
+const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] % 2_000_000_000;
 
 const post = (body: unknown): RequestInit => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 

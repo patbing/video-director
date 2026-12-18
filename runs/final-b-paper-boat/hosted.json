@@ -1,0 +1,41 @@
+{
+ "model": "community/patbing/video-director",
+ "request": {
+  "input": "A paper boat's journey from a rainy city gutter to the open sea --clips",
+  "stream": true
+ },
+ "httpStatus": 200,
+ "seconds": 139,
+ "status": "completed",
+ "usage": {
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "total_tokens": 0
+ },
+ "timeline": [
+  {
+   "seconds": 0.8,
+   "text": "Planning 4 shots…"
+  },
+  {
+   "seconds": 1.1,
+   "text": "\"The Little Paper Boat\" — Handcrafted cinematic paper-collage animation, soft gouache textures, cool blue-gray rain tones gradually warming to sea greens and gold, gentle natural light."
+  },
+  {
+   "seconds": 1.1,
+   "text": "Generating stills and narration…"
+  },
+  {
+   "seconds": 2.5,
+   "text": "Animating stills with the clip model (paid credit)…"
+  },
+  {
+   "seconds": 3.2,
+   "text": "Rendering shots with FFmpeg…"
+  },
+  {
+   "seconds": 116.1,
+   "text": "Checking the cut (round 1)…"
+  }
+ ]
+}
