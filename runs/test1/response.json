@@ -1,0 +1,31 @@
+{
+ "id": "resp_b82420a6-1e37-4087-a362-a321da973716",
+ "object": "response",
+ "created_at": 1797609727,
+ "model": "video-director",
+ "status": "failed",
+ "error": {
+  "code": "agent_error",
+  "message": "Shot 2 could not be rendered: render 3 failed: Input validation error: Invalid arguments for tool runFfmpeg: sources.0: Invalid input: expected string, received null"
+ },
+ "output": [
+  {
+   "id": "msg_d8475a30-d21b-47e9-ab9f-4788e555a34f",
+   "type": "message",
+   "status": "completed",
+   "role": "assistant",
+   "content": [
+    {
+     "type": "output_text",
+     "text": "Planning 4 shots…\n\"The Last Watch\" — Cinematic photorealism, 16:9, deep midnight blues and weathered amber, soft sea mist, practical lighthouse glow, restrained film grain and gentle chiaroscuro.\nGenerating stills and narration…\nRendering shots with FFmpeg…\n\nFailed: Shot 2 could not be rendered: render 3 failed: Input validation error: Invalid arguments for tool runFfmpeg: sources.0: Invalid input: expected string, received null\n",
+     "annotations": []
+    }
+   ]
+  }
+ ],
+ "usage": {
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "total_tokens": 0
+ }
+}

@@ -1,0 +1,434 @@
+[
+ {
+  "kind": "pollinations",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "ms": 18735
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 9584
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 9619
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 10229
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 10741
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 11063
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 11225
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 11635
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 12087
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 1081,
+  "args": {
+   "sources": [
+    null,
+    "https://media.pollinations.ai/66105cadb081d8c3624b3e2ef7d9e9f75917fece055b994c1f2564dbd8419e75"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='max(1,min(1.22,1.22-on*0.001))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 1150,
+  "args": {
+   "sources": [
+    null,
+    "https://media.pollinations.ai/ced98c26241d119cc4ba2c9e1db6bac1d3afdc74fc23cf41bf1822dad2e3c64f"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='min(zoom+0.0012,1.25)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 1278,
+  "args": {
+   "sources": [
+    null,
+    "https://media.pollinations.ai/d85c3b0f4f480e9b32b9e8e74b1a27cfbf3a9f1f4a240096c0b009868560d78f"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='1.12':x='(iw-iw/zoom)*min(on/220,1)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 1336,
+  "args": {
+   "sources": [
+    null,
+    "https://media.pollinations.ai/1cc0c067f59e0bcc90db7fe8796c76e5db30e6cca8507af331bf639179d8af94"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='1.1':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*min(on/220,1)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "ms": 12151
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "ms": 12498
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "ms": 13093
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 1036,
+  "args": {
+   "sources": [
+    null,
+    "https://media.pollinations.ai/d85c3b0f4f480e9b32b9e8e74b1a27cfbf3a9f1f4a240096c0b009868560d78f"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='1.12':x='(iw-iw/zoom)*min(on/220,1)':y='(ih-ih/zoom)/2':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 1068,
+  "args": {
+   "sources": [
+    null,
+    "https://media.pollinations.ai/66105cadb081d8c3624b3e2ef7d9e9f75917fece055b994c1f2564dbd8419e75"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='max(1,min(1.22,1.22-on*0.001))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 793,
+  "args": {
+   "sources": [
+    null,
+    "https://media.pollinations.ai/1cc0c067f59e0bcc90db7fe8796c76e5db30e6cca8507af331bf639179d8af94"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='1.1':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*min(on/220\\,1)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 867,
+  "args": {
+   "sources": [
+    null,
+    "https://media.pollinations.ai/d85c3b0f4f480e9b32b9e8e74b1a27cfbf3a9f1f4a240096c0b009868560d78f"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='min(zoom+0.001,1.2)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 788,
+  "args": {
+   "sources": [
+    null,
+    "https://media.pollinations.ai/66105cadb081d8c3624b3e2ef7d9e9f75917fece055b994c1f2564dbd8419e75"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='min(zoom+0.001,1.2)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ }
+]

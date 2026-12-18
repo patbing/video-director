@@ -1,0 +1,319 @@
+[
+ {
+  "kind": "pollinations",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "ms": 16226
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 7907
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 9199
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 9527
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 9638
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 9966
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 9983
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 10386
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 12427
+ },
+ {
+  "kind": "pollinations",
+  "path": "/video/The%20same%20white%20paper%20boat%20floats%20on%20the%20open%20sea%20beneath%20a%20glowing%20sunset%2C%20gentle%20waves%20stretching%20toward%20a%20vast%20horizon%2C%20with%20a%20few%20seabirds%20far%20overhead%3B%20expansive%2016%3A9%20frame..%20Slow%2C%20steady%20camera%20motion.",
+  "status": 200,
+  "ms": 31813
+ },
+ {
+  "kind": "pollinations",
+  "path": "/video/The%20same%20white%20paper%20boat%20drifts%20beneath%20a%20stone%20street%20bridge%20into%20a%20narrow%20urban%20stream%2C%20with%20rain%20rings%20on%20the%20water%20and%20small%20leaves%20swirling%20alongside%3B%20wide%2016%3A9%20frame..%20Slow%2C%20steady%20camera%20motion.",
+  "status": 200,
+  "ms": 32594
+ },
+ {
+  "kind": "pollinations",
+  "path": "/video/The%20same%20white%20paper%20boat%20travels%20along%20a%20broad%20river%20past%20green%20banks%20and%20reeds%2C%20with%20distant%20rooftops%20fading%20behind%20it%20beneath%20clearing%20clouds%3B%20calm%2016%3A9%20frame..%20Slow%2C%20steady%20camera%20motion.",
+  "status": 200,
+  "ms": 32762
+ },
+ {
+  "kind": "pollinations",
+  "path": "/video/One%20small%20folded%20white%20paper%20boat%20rests%20in%20a%20rain-filled%20city%20gutter%2C%20surrounded%20by%20rippling%20puddles%2C%20wet%20cobblestones%2C%20and%20blurred%20building%20reflections%3B%20close%2C%20low-angle%2016%3A9%20frame..%20Slow%2C%20steady%20camera%20motion.",
+  "status": 200,
+  "ms": 33689
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 7690,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/0cf8c77ea17e7a5296a4c24615f9ee4d379ce268b1c2f55eb79b7a61aca1fa68",
+    "https://media.pollinations.ai/65c1feab850c8e50594f3dfe2dcfbb7da6195d6e4f41fccf34d6195d962aa4b5"
+   ],
+   "args": [
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,fps=25,tpad=stop_mode=clone:stop_duration=30,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 8914,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/d65cb6d8e38fa8ee8954d16d2ea2a3d410c2c852675e007a815e385849fe2eb2",
+    "https://media.pollinations.ai/743cc8a9ab09156d3a5cf2c6eed10dde5b211b918447e2385ff0502d86dcb17c"
+   ],
+   "args": [
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,fps=25,tpad=stop_mode=clone:stop_duration=30,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 11827,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/f1b7bac465bc772554e9ab3c34a712f957eceecc4ec484725e0f1331b95d4020",
+    "https://media.pollinations.ai/b26743ccea5c0aab6e7d438b3aa154b6dbab48221f3c5979b12a9df9779f8fa4"
+   ],
+   "args": [
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,fps=25,tpad=stop_mode=clone:stop_duration=30,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 12342,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/ca2c1a4dc4bde4314840e20d2d259c6b2a701b396c29670b151346345103b85d",
+    "https://media.pollinations.ai/5910e40961ed064a538bf9ba468ee572cc41ac13b7551b0f7a9b9f609f313c04"
+   ],
+   "args": [
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,fps=25,tpad=stop_mode=clone:stop_duration=30,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 18333,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/6d7a7392-d8fb-425c-91e0-a1cccd792bac",
+    "https://media.pollinations.ai/c3c39aa4-53db-46f1-8af0-431bc088e96b",
+    "https://media.pollinations.ai/cce1d114-a3a6-4da7-bbd3-ed32e3f5b2df",
+    "https://media.pollinations.ai/1c78e3d7-9711-46ba-9e78-cd1837ad5d19"
+   ],
+   "args": [
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-i",
+    "input2",
+    "-i",
+    "input3",
+    "-filter_complex",
+    "[0:v][0:a][1:v][1:a][2:v][2:a][3:v][3:a]concat=n=4:v=1:a=1[v][a]",
+    "-map",
+    "[v]",
+    "-map",
+    "[a]",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-movflags",
+    "+faststart"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "probeMedia",
+  "status": 200,
+  "ms": 4471,
+  "args": {
+   "source": "https://media.pollinations.ai/30b957f3-55c7-4ecf-b659-1f2df88e933a"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 10409,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/6d7a7392-d8fb-425c-91e0-a1cccd792bac",
+    "https://media.pollinations.ai/c3c39aa4-53db-46f1-8af0-431bc088e96b",
+    "https://media.pollinations.ai/cce1d114-a3a6-4da7-bbd3-ed32e3f5b2df",
+    "https://media.pollinations.ai/1c78e3d7-9711-46ba-9e78-cd1837ad5d19"
+   ],
+   "args": [
+    "-ss",
+    "1",
+    "-i",
+    "input0",
+    "-ss",
+    "1",
+    "-i",
+    "input1",
+    "-ss",
+    "1",
+    "-i",
+    "input2",
+    "-ss",
+    "1",
+    "-i",
+    "input3",
+    "-filter_complex",
+    "[0:v]scale=640:360,trim=end_frame=1[f0];[1:v]scale=640:360,trim=end_frame=1[f1];[2:v]scale=640:360,trim=end_frame=1[f2];[3:v]scale=640:360,trim=end_frame=1[f3];[f0][f1][f2][f3]xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0[s]",
+    "-map",
+    "[s]",
+    "-frames:v",
+    "1"
+   ],
+   "outputExtension": "png"
+  }
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "ms": 7293
+ }
+]

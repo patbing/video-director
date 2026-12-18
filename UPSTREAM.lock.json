@@ -1,0 +1,22 @@
+{
+  "upstream": [
+    {
+      "repo": "kajisho5/ffmpeg-skill",
+      "sha": "2ef3c9fa1e3f95d5ce3ffc7175b12fea5a429954",
+      "license": "MIT",
+      "files": {
+        "skills/ffmpeg-skill/SKILL.md": "ccb0433ac93008d8d32635306341c662cb84b77eb5016bdd8a7e16b4805d4a4b",
+        "LICENSE": "7522b29e4d6e90f2a8fab15f07d224b1064c70692a872be9996ac1a88cf474e9"
+      }
+    },
+    {
+      "repo": "pollinations/pollinations",
+      "sha": "0541da3a4d677c6280c7356b9fd32ba908933c89",
+      "license": "MIT",
+      "files": {
+        "packages/polli-cli/SKILL.md": "ec7d5cf83325472975154d0ede739656a7ae4ebb7165771fa59706d813a0bbdf",
+        "LICENSE": "87b464c8b89380740db03eb11b3e93d5f6f41a3715c880de1f9037b717645c95"
+      }
+    }
+  ]
+}
