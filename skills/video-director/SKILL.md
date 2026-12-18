@@ -9,6 +9,8 @@ Make a short narrated video (about 30-45 seconds, four shots) from one idea. You
 
 ## Tools
 
+Install the two upstream skills it relies on: `npx skills add pollinations/pollinations --skill polli` and `npx skills add kajisho5/ffmpeg-skill`. Unchanged copies at pinned commits are in this repository under `skills/vendor/`.
+
 - **polli** (`skills/vendor/pollinations/packages/polli-cli/SKILL.md`): stills (`polli gen image`), narration (`polli gen audio`), optional clips (`polli gen video`), vision checks (`polli gen text` with an image).
 - **ffmpeg-skill** (`skills/vendor/ffmpeg-skill/skills/ffmpeg-skill/SKILL.md`): how to run FFmpeg safely and read its errors.
 
