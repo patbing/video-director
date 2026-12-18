@@ -1,11 +1,32 @@
 // Video Director: a hosted Pollinations code agent that turns a prompt into a
 // finished MP4. It plans shots, generates stills and narration (quest credit),
-// optionally animates stills into clips (paid credit), writes the FFmpeg code
-// for each shot, renders it with the hosted ffmpeg MCP server, checks the
-// result with probes and a vision model, and regenerates what fails.
+// optionally animates stills into clips (paid credit), draws title and subtitle
+// cards as PNGs, writes the FFmpeg code for each shot, renders it with the
+// hosted ffmpeg MCP server, joins the shots with fades, checks the result with
+// probes and a vision model, and fixes what fails (re-render or regenerate).
 //
 // Runtime contract: https://github.com/pollinations/pollinations/blob/main/BUILD_YOUR_OWN_AGENT.md
 // Limits that shape this file: 64 subrequests and 5 s CPU per call.
+//
+// Outer request budget, worst case (--clips, 2 fix rounds, 2 shots fixed per
+// round = MAX_FIX_SHOTS). Every rt.pollinations() or rt.mcp() call is 1:
+//
+// | Step                                                       | pollinations | mcp | total |
+// |------------------------------------------------------------|--------------|-----|-------|
+// | Plan (chatJson)                                            | 1            | 0   | 1     |
+// | Stills (4)                                                 | 4            | 0   | 4     |
+// | Narration (4)                                              | 4            | 0   | 4     |
+// | Clips (4)                                                  | 4            | 0   | 4     |
+// | Title + subtitle charts (1 + 4 renderChart)                | 0            | 5   | 5     |
+// | Title card (one runFfmpeg)                                 | 0            | 1   | 1     |
+// | Initial renders, 4 x (runFfmpeg + probeMedia)              | 0            | 8   | 8     |
+// | Initial xfade assemble (runFfmpeg)                         | 0            | 1   | 1     |
+// | Checks, 3 rounds x (probeMedia + contact sheet + vision)   | 3            | 6   | 9     |
+// | Fixes, 2 rounds x 2 shots x (image + clip + render + probe)| 8            | 8   | 16    |
+// | Re-assemble after each fix round (2 runFfmpeg)             | 0            | 2   | 2     |
+// | Total                                                      | 24           | 31  | 55    |
+//
+// 55 <= 64, with 9 spare; MAX_FIX_SHOTS = 2 caps the fix cost above.
 
 const PLANNER = "openai/gpt-6-luna"; // text + image input, quest credit
 const IMAGE_MODEL = "tongyi-mai/z-image-turbo"; // quest credit
@@ -15,18 +36,30 @@ const SHOTS = 4;
 const FPS = 25;
 const SIZE = { w: 1280, h: 720 };
 const MAX_FIX_ROUNDS = 2;
+const MAX_FIX_SHOTS = 2;
+const XFADE_SECONDS = 0.6;
+const TITLE_SECONDS = 2.5;
+const MIN_SHOT_SECONDS = 3;
+const MAX_SHOT_SECONDS = 20;
+const SUBTITLE_LINE_CHARS = 56;
+const TITLE_LINE_CHARS = 26;
 
 type Shot = {
     id: number;
     visual: string; // image prompt
     narration: string; // spoken text, one or two sentences
+    caption: string; // on-screen line, at most 80 characters
     vf: string; // FFmpeg -vf written by the planner for this shot
     image?: string;
     voice?: string;
     clip?: string;
+    subtitle?: string; // transparent PNG with the caption
     video?: string;
+    duration?: number; // measured seconds of the rendered shot
     log: string[];
 };
+
+type TitleCard = { video: string; duration: number };
 
 type Runtime = {
     request: Request;
@@ -36,11 +69,12 @@ type Runtime = {
 
 const PLAN_PROMPT = `You direct short narrated videos. Return JSON only:
 {"title": string, "style": string, "cast": string, "voice": "alloy"|"echo"|"fable"|"onyx"|"nova"|"shimmer",
- "shots": [{"visual": string, "narration": string, "vf": string}]}
+ "shots": [{"visual": string, "narration": string, "caption": string, "vf": string}]}
 Exactly ${SHOTS} shots. "style" is one shared look for every image (medium, palette, lighting).
 "cast" describes each recurring character once (age, face, hair, clothing) so every shot draws the same people; write "none" if there are no people.
 "visual" describes one 16:9 frame, no text or letters in the image.
 "narration" is one or two spoken sentences, 6 to 12 seconds read aloud, telling one story across the shots.
+"caption" is the on-screen subtitle for that shot: the narration's key line in at most 80 characters.
 "vf" is the FFmpeg -vf filter you write for that shot. Its input is the still image looped at ${FPS} fps,
 and it must output ${SIZE.w}x${SIZE.h} yuv420p at ${FPS} fps with gentle camera motion, for example
 "scale=2560:-2,zoompan=z='min(zoom+0.0012,1.25)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${SIZE.w}x${SIZE.h}:fps=${FPS},format=yuv420p".
@@ -76,8 +110,8 @@ async function direct(rt: Runtime, topic: string, clips: boolean, say: (t: strin
     say(`Planning ${SHOTS} shots…\n`);
     const plan = await chatJson(rt, PLAN_PROMPT, `Video idea: ${topic}`);
     const look = plan.cast && plan.cast !== "none" ? `${plan.style}. Characters: ${plan.cast}` : plan.style;
-    const shots: Shot[] = plan.shots.slice(0, SHOTS).map((s: any, i: number) => ({ id: i + 1, visual: s.visual, narration: s.narration, vf: s.vf, log: [] }));
-    report.plan = { title: plan.title, style: plan.style, cast: plan.cast, voice: plan.voice, shots: shots.map(({ id, visual, narration, vf }) => ({ id, visual, narration, vf })) };
+    const shots: Shot[] = plan.shots.slice(0, SHOTS).map((s: any, i: number) => ({ id: i + 1, visual: s.visual, narration: s.narration, caption: s.caption || s.narration, vf: s.vf, log: [] }));
+    report.plan = { title: plan.title, style: plan.style, cast: plan.cast, voice: plan.voice, shots: shots.map(({ id, visual, narration, caption, vf }) => ({ id, visual, narration, caption, vf })) };
     say(`"${plan.title}" — ${plan.style}\n`);
 
     say("Generating stills and narration…\n");
@@ -95,48 +129,93 @@ async function direct(rt: Runtime, topic: string, clips: boolean, say: (t: strin
         }));
     }
 
+    say("Drawing the title and subtitles…\n");
+    const titlePng = await renderText(rt, twoLines(plan.title ?? "", TITLE_LINE_CHARS), 56, 180).catch((error) => {
+        say(`Title card skipped: ${message(error).slice(0, 200)}\n`);
+        return undefined;
+    });
+    await Promise.all(shots.map(async (shot) => {
+        shot.subtitle = await renderText(rt, twoLines(shot.caption, SUBTITLE_LINE_CHARS), 30, 76).catch((error) => {
+            shot.log.push(`subtitle skipped: ${message(error).slice(0, 200)}`);
+            return undefined;
+        });
+    }));
+
     say("Rendering shots with FFmpeg…\n");
     await Promise.all(shots.map((shot) => renderShot(rt, shot)));
-    let final = await concat(rt, shots);
+    let card: TitleCard | undefined;
+    if (titlePng) {
+        try {
+            card = { video: await renderTitleCard(rt, titlePng), duration: TITLE_SECONDS };
+        } catch (error) {
+            say(`Title card render failed, continuing without it: ${message(error).slice(0, 200)}\n`);
+        }
+    }
+    let final = await concat(rt, shots, card);
 
     const checks: unknown[] = [];
     for (let round = 0; ; round++) {
         say(`Checking the cut (round ${round + 1})…\n`);
-        const check = await inspect(rt, final, shots, look);
+        const check = await inspect(rt, final, shots, look, card?.duration ?? 0);
         checks.push(check);
         const failed = check.shots.filter((s: any) => !s.ok);
         if (!failed.length || round >= MAX_FIX_ROUNDS) break;
-        say(`Fixing shot ${failed.map((s: any) => s.id).join(", ")}: ${failed.map((s: any) => s.problem).join("; ")}\n`);
-        await Promise.all(failed.map(async (f: any) => {
+        const batch = failed.slice(0, MAX_FIX_SHOTS);
+        say(`Fixing shot ${batch.map((s: any) => s.id).join(", ")}: ${batch.map((s: any) => s.problem).join("; ")}\n`);
+        await Promise.all(batch.map(async (f: any) => {
             const shot = shots.find((s) => s.id === f.id)!;
-            shot.log.push(`round ${round + 1}: ${f.problem} -> regenerated with: ${f.fix}`);
-            shot.visual = f.fix;
-            shot.image = await image(rt, `${look}. ${f.fix}`);
-            shot.clip = undefined;
-            if (clips) shot.clip = await clip(rt, f.fix, shot.image).catch(() => undefined);
+            if (f.visualOk) {
+                // Length-only failure (mechanical): re-render without paying for a new still.
+                shot.log.push(`round ${round + 1}: ${f.problem} -> re-rendered without regenerating the still`);
+            } else {
+                shot.log.push(`round ${round + 1}: ${f.problem} -> regenerated with: ${f.fix}`);
+                shot.visual = f.fix;
+                shot.image = await image(rt, `${look}. ${f.fix}`);
+                shot.clip = undefined;
+                if (clips) shot.clip = await clip(rt, f.fix, shot.image).catch(() => undefined);
+            }
             await renderShot(rt, shot);
         }));
-        final = await concat(rt, shots);
+        final = await concat(rt, shots, card);
     }
 
-    report.shots = shots.map(({ id, image, voice, clip, video, vf, log }) => ({ id, image, voice, clip, video, vf, log }));
+    report.titleCard = { image: titlePng, video: card?.video, duration: card?.duration ?? 0 };
+    report.shots = shots.map(({ id, image, voice, clip, subtitle, video, duration, vf, log }) => ({ id, image, voice, clip, subtitle, video, duration, vf, log }));
     report.checks = checks;
     report.video = final;
     say(`\nFinished video: [${plan.title}](${final})\n\n<details><summary>Run report</summary>\n\n\`\`\`json\n${JSON.stringify(report, null, 1)}\n\`\`\`\n</details>\n`);
 }
 
 // One shot: the planner's vf over the looped still (or the clip, frozen on its
-// last frame), cut to the narration's length. An FFmpeg error goes back to the
-// planner once; a second failure falls back to a plain push-in.
+// last frame), cut to the narration's length. A subtitle PNG, when present, is
+// a third input overlaid at the bottom with filter_complex. An FFmpeg error
+// goes back to the planner once (rewriting only the vf part); a second failure
+// falls back to a plain push-in.
 async function renderShot(rt: Runtime, shot: Shot) {
-    const base = (vf: string) => shot.clip
-        ? { sources: [shot.clip, shot.voice!], args: ["-i", "input0", "-i", "input1", "-vf", CLIP_VF, ...encode] }
-        : { sources: [shot.image!, shot.voice!], args: ["-loop", "1", "-framerate", String(FPS), "-i", "input0", "-i", "input1", "-vf", vf, ...encode] };
+    const base = (vf: string) => {
+        const videoVf = shot.clip ? CLIP_VF : vf;
+        if (shot.subtitle) {
+            // renderChart draws at 2x on an opaque dark page: halve it and make the band 80% opaque.
+            const graph = `[0:v]${videoVf}[b];[2:v]scale=iw/2:ih/2,format=rgba,colorchannelmixer=aa=0.8[s];[b][s]overlay=(W-w)/2:H-h-30[v]`;
+            const lead = shot.clip ? ["-i", "input0"] : ["-loop", "1", "-framerate", String(FPS), "-i", "input0"];
+            return {
+                sources: [shot.clip ?? shot.image!, shot.voice!, shot.subtitle],
+                args: [...lead, "-i", "input1", "-loop", "1", "-i", "input2", "-filter_complex", graph, ...encodeOverlay],
+            };
+        }
+        return shot.clip
+            ? { sources: [shot.clip, shot.voice!], args: ["-i", "input0", "-i", "input1", "-vf", CLIP_VF, ...encode] }
+            : { sources: [shot.image!, shot.voice!], args: ["-loop", "1", "-framerate", String(FPS), "-i", "input0", "-i", "input1", "-vf", vf, ...encode] };
+    };
     let vf = shot.vf;
     for (let attempt = 0; attempt < 3; attempt++) {
         try {
             shot.video = await ffmpeg(rt, { ...base(vf), outputExtension: "mp4" });
             shot.vf = shot.clip ? CLIP_VF : vf;
+            shot.duration = await probeDuration(rt, shot.video).catch((error) => {
+                shot.log.push(`probe failed: ${message(error).slice(0, 200)}`);
+                return 0;
+            });
             return;
         } catch (error) {
             shot.log.push(`render ${attempt + 1} failed: ${message(error).slice(0, 300)}`);
@@ -151,17 +230,60 @@ async function renderShot(rt: Runtime, shot: Shot) {
 // A 5 s clip slowed to 8 s, then held on its last frame until the narration ends.
 const CLIP_VF = `setpts=1.6*PTS,scale=${SIZE.w}:${SIZE.h}:force_original_aspect_ratio=increase,crop=${SIZE.w}:${SIZE.h},fps=${FPS},tpad=stop_mode=clone:stop_duration=30,format=yuv420p`;
 
-const encode = ["-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "128k", "-shortest"];
+// All rendered parts share 44.1 kHz stereo audio so acrossfade accepts them.
+const encoder = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2"];
+const encode = ["-map", "0:v", "-map", "1:a", ...encoder, "-shortest"];
+const encodeOverlay = ["-map", "[v]", "-map", "1:a", ...encoder, "-shortest"];
 
-async function concat(rt: Runtime, shots: Shot[]) {
-    const n = shots.length;
-    const inputs = shots.flatMap((_, i) => ["-i", `input${i}`]);
-    const graph = `${shots.map((_, i) => `[${i}:v][${i}:a]`).join("")}concat=n=${n}:v=1:a=1[v][a]`;
-    return ffmpeg(rt, { sources: shots.map((s) => s.video!), args: [...inputs, "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-movflags", "+faststart"], outputExtension: "mp4" });
+// 2.5 s black card with the title PNG centred and silent stereo audio.
+async function renderTitleCard(rt: Runtime, titlePng: string) {
+    return ffmpeg(rt, {
+        sources: [titlePng],
+        args: [
+            "-f", "lavfi", "-i", `color=c=black:s=${SIZE.w}x${SIZE.h}:d=${TITLE_SECONDS}`,
+            "-i", "input0",
+            "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+            "-filter_complex", "[1:v]scale=iw/2:ih/2[t];[0:v][t]overlay=(W-w)/2:(H-h)/2,format=yuv420p[v]",
+            "-map", "[v]", "-map", "2:a", "-t", String(TITLE_SECONDS),
+            ...encoder,
+        ],
+        outputExtension: "mp4",
+    });
 }
 
-// Mechanical checks from ffprobe, then a vision check of one frame per shot.
-async function inspect(rt: Runtime, final: string, shots: Shot[], style: string) {
+// Join the title card (if any) and the shots with 0.6 s fade transitions. Each
+// transition starts 0.6 s before the accumulated stream ends, so the final
+// length is sum(durations) - 0.6 s * (parts - 1).
+async function concat(rt: Runtime, shots: Shot[], card?: TitleCard) {
+    const parts = [...(card ? [{ video: card.video, duration: card.duration }] : []), ...shots.map((s) => ({ video: s.video!, duration: Number(s.duration ?? 0) }))];
+    if (parts.length === 1) {
+        return ffmpeg(rt, { sources: [parts[0].video], args: ["-i", "input0", "-map", "0:v", "-map", "0:a", ...encoder], outputExtension: "mp4" });
+    }
+    const n = parts.length;
+    const inputs = parts.flatMap((_, i) => ["-i", `input${i}`]);
+    const graph: string[] = [];
+    for (let i = 0; i < n; i++) {
+        graph.push(`[${i}:v]fps=${FPS},scale=${SIZE.w}:${SIZE.h},format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v${i}]`);
+        graph.push(`[${i}:a]aresample=44100,asetpts=PTS-STARTPTS[a${i}]`);
+    }
+    let duration = parts[0].duration;
+    let v = "v0";
+    let a = "a0";
+    for (let i = 1; i < n; i++) {
+        const offset = Math.max(0, duration - XFADE_SECONDS).toFixed(3);
+        graph.push(`[${v}][v${i}]xfade=transition=fade:duration=${XFADE_SECONDS}:offset=${offset}[vx${i}]`);
+        graph.push(`[${a}][a${i}]acrossfade=d=${XFADE_SECONDS}[ax${i}]`);
+        v = `vx${i}`;
+        a = `ax${i}`;
+        duration = duration + parts[i].duration - XFADE_SECONDS;
+    }
+    return ffmpeg(rt, { sources: parts.map((p) => p.video), args: [...inputs, "-filter_complex", graph.join(";"), "-map", `[${v}]`, "-map", `[${a}]`, ...encoder, "-movflags", "+faststart"], outputExtension: "mp4" });
+}
+
+// Mechanical checks from ffprobe (per-shot length, expected final length, audio
+// stream), then a vision check of one frame per shot. Failed checks are merged
+// per shot; visualOk tells the fix loop whether a still regeneration is needed.
+async function inspect(rt: Runtime, final: string, shots: Shot[], style: string, titleSeconds = 0) {
     const probe = JSON.parse(textOf(await rt.mcp("ffmpeg", "probeMedia", { source: final })));
     const duration = Number(probe.format?.duration ?? 0);
     const hasAudio = (probe.streams ?? []).some((s: any) => s.codec_type === "audio");
@@ -174,12 +296,75 @@ async function inspect(rt: Runtime, final: string, shots: Shot[], style: string)
         { type: "text", text: JSON.stringify({ style, shots: shots.map(({ id, visual }) => ({ id, visual })) }) },
         { type: "image_url", image_url: { url: sheet } },
     ]);
-    const mechanical = { duration, hasAudio, ok: hasAudio && duration > shots.length * 3 };
+    const shotMech = shots.map((s) => {
+        const length = Number(s.duration ?? 0);
+        const ok = length >= MIN_SHOT_SECONDS && length <= MAX_SHOT_SECONDS;
+        return { id: s.id, duration: seconds(length), ok, problem: ok ? "" : `shot ${s.id} is ${length.toFixed(2)} s long (needs ${MIN_SHOT_SECONDS}-${MAX_SHOT_SECONDS} s)` };
+    });
+    const elements = shots.length + (titleSeconds > 0 ? 1 : 0);
+    const overlap = Math.max(0, elements - 1) * XFADE_SECONDS;
+    const expected = shots.reduce((sum, s) => sum + Number(s.duration ?? 0), 0) + titleSeconds - overlap;
+    const drift = Math.abs(duration - expected);
+    const lengthOk = drift <= 1;
+    const mechanical = {
+        duration: seconds(duration),
+        hasAudio,
+        expectedDuration: seconds(expected),
+        drift: seconds(drift),
+        lengthOk,
+        ok: hasAudio && lengthOk && shotMech.every((s) => s.ok),
+        problem: lengthOk ? "" : `final is ${duration.toFixed(2)} s, expected ${expected.toFixed(2)} s`,
+        shots: shotMech,
+    };
     const shotsChecked = shots.map((s) => {
+        const mech = shotMech.find((m) => m.id === s.id)!;
         const v = vision.shots.find((x: any) => Number(x.id) === s.id) ?? { ok: true, problem: "", fix: s.visual };
-        return { id: s.id, ok: Boolean(v.ok), problem: v.problem ?? "", fix: v.fix || s.visual, note: v.note ?? "" };
+        const visualOk = Boolean(v.ok);
+        const problem = [mech.ok ? "" : mech.problem, visualOk ? "" : (v.problem ?? "")].filter(Boolean).join("; ");
+        return { id: s.id, ok: mech.ok && visualOk, problem, fix: v.fix || s.visual, note: v.note ?? "", visualOk, duration: mech.duration };
     });
     return { mechanical, sheet, shots: shotsChecked };
+}
+
+const seconds = (n: number) => Number(n.toFixed(2));
+
+// Wrap text onto at most two lines by words; a long remainder ends with an ellipsis.
+function twoLines(text: string, maxChars: number) {
+    const clean = String(text ?? "").replace(/\s+/g, " ").trim();
+    if (clean.length <= maxChars) return clean;
+    const words = clean.split(" ");
+    const first: string[] = [];
+    let i = 0;
+    while (i < words.length) {
+        const line = [...first, words[i]].join(" ");
+        if (line.length > maxChars && first.length) break;
+        first.push(words[i++]);
+    }
+    let second = words.slice(i).join(" ");
+    if (second.length > maxChars) second = `${second.slice(0, maxChars - 1).trimEnd()}…`;
+    if (!second) return clean.slice(0, maxChars - 1).trimEnd() + "…";
+    return `${first.join(" ")}\n${second}`;
+}
+
+// Draw a text card with the hosted visuals MCP server (Vega-Lite, inline text →
+// transparent PNG resource link), wrapped to two lines at most.
+async function renderText(rt: Runtime, text: string, fontSize: number, height: number) {
+    const spec = {
+        width: 1000,
+        height,
+        background: "transparent",
+        config: { view: { stroke: null } },
+        data: { values: [{ t: text }] },
+        // No stroke: at this size a black outline swallows the white letters.
+        mark: { type: "text", fontSize, font: "Helvetica", fontWeight: "bold", color: "#ffffff", lineBreak: "\n" },
+        encoding: { text: { field: "t" } },
+    };
+    return resourceLink(await rt.mcp("visuals", "renderChart", { spec }), "renderChart returned no file");
+}
+
+async function probeDuration(rt: Runtime, source: string) {
+    const probe = JSON.parse(textOf(await rt.mcp("ffmpeg", "probeMedia", { source })));
+    return Number(probe.format?.duration ?? 0);
 }
 
 // --- Pollinations calls -----------------------------------------------------
@@ -206,11 +391,14 @@ async function clip(rt: Runtime, visual: string, start: string) {
     return enclosure(await rt.pollinations(`/video/${encodeURIComponent(`${visual}. Slow, steady camera motion.`)}?${query}`));
 }
 
-async function ffmpeg(rt: Runtime, args: { sources: string[]; args: string[]; outputExtension: string }) {
-    const result = await rt.mcp("ffmpeg", "runFfmpeg", args);
+function resourceLink(result: any, missing: string) {
     const link = (result?.content ?? []).find((c: any) => c.type === "resource_link")?.uri;
-    if (result?.isError || !link) throw new Error(textOf(result) || "runFfmpeg returned no file");
+    if (result?.isError || !link) throw new Error(textOf(result) || missing);
     return link as string;
+}
+
+async function ffmpeg(rt: Runtime, args: { sources: string[]; args: string[]; outputExtension: string }) {
+    return resourceLink(await rt.mcp("ffmpeg", "runFfmpeg", args), "runFfmpeg returned no file");
 }
 
 // A fresh seed per still, so a rerun or a fix makes a new take instead of a cached one
