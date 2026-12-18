@@ -1,0 +1,45 @@
+{
+ "model": "community/patbing/video-director",
+ "request": {
+  "input": "A girl and her old robot dog search a flooded city for her lost red kite --clips",
+  "stream": true
+ },
+ "httpStatus": 200,
+ "seconds": 146,
+ "status": "completed",
+ "usage": {
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "total_tokens": 0
+ },
+ "timeline": [
+  {
+   "seconds": 0.8,
+   "text": "Planning 4 shots…"
+  },
+  {
+   "seconds": 21.2,
+   "text": "\"The Kite in the Flood\" — Cinematic 3D animation with painterly detail, cool teal floodwater and warm amber highlights, soft overcast light, consistent across every frame."
+  },
+  {
+   "seconds": 21.2,
+   "text": "Generating stills and narration…"
+  },
+  {
+   "seconds": 37,
+   "text": "Animating stills with the clip model (paid credit)…"
+  },
+  {
+   "seconds": 76.2,
+   "text": "Drawing the title and subtitles…"
+  },
+  {
+   "seconds": 89.3,
+   "text": "Rendering shots with FFmpeg…"
+  },
+  {
+   "seconds": 126,
+   "text": "Checking the cut (round 1)…"
+  }
+ ]
+}

@@ -14,8 +14,9 @@ prompt ─► plan (JSON: style, cast, 4 shots, narration, FFmpeg -vf per shot)
        ─► --clips: animate stills into clips   paid credit, optional
        ─► render each shot with the planner's FFmpeg code
             └─ FFmpeg error → stderr back to the planner → rewritten filter
-       ─► concat the shots
-       ─► check: ffprobe (duration, audio) + one frame per shot on a contact sheet,
+       ─► title card and subtitles drawn on the hosted visuals server (Vega-Lite text)
+       ─► join with crossfades (xfade + acrossfade), lengths from probeMedia
+       ─► check: ffprobe (shot lengths, total length, audio) + one frame per shot on a contact sheet,
                  judged by a vision model against the plan and the cast
        ─► fix: regenerate only the failing shots, re-render, re-check (≤ 2 rounds)
        ─► MP4 link + run report (plan, generated FFmpeg, checks, fixes)
@@ -27,7 +28,8 @@ prompt ─► plan (JSON: style, cast, 4 shots, narration, FFmpeg -vf per shot)
 | Stills | `tongyi-mai/z-image-turbo` | quest |
 | Narration | `openai/tts-1` | quest |
 | Clips (`--clips`) | `alibaba/wan-2.2-fast`, image-to-video, 5 s | paid |
-| Render, join, contact sheet, probe | hosted `ffmpeg` MCP (`runFfmpeg`, `probeMedia`) | quest |
+| Render, crossfade, contact sheet, probe | hosted `ffmpeg` MCP (`runFfmpeg`, `probeMedia`) | quest |
+| Title card and subtitles | hosted `visuals` MCP (`renderChart`, Vega-Lite text) | quest |
 
 Everything is in [`agent.ts`](agent.ts). It uses only the runtime's `pollinations()` and `mcp()` helpers and stays inside the code-agent limits (64 subrequests, 5 s CPU per call).
 
@@ -50,15 +52,14 @@ As a skill bundle for a coding harness: `npx skills add patbing/video-director` 
 
 See [`runs/`](runs). Each run folder has the full response (plan, generated FFmpeg filters, checks, fixes, media links), every API and MCP call with timing, and the cost.
 
-![Contact sheet of The Kite in the Flood, one frame per shot](screenshot.png)
+![Contact sheet of The Kite in the Flood, one frame per shot with its subtitle](screenshot.png)
 
 | Video | Path | Hosted run | Cost |
 |---|---|---|---|
-| [The Last Turning](https://media.pollinations.ai/3c6796c1-330f-421f-a839-5c480cb09d2f) | stills + narration (quest credit) | 54 s | ≈ $0.02 quest credit |
-| [The Kite in the Flood](https://media.pollinations.ai/3ca583dc-6950-4ee9-b767-f1d027a3e8fd) | four generated clips (`--clips`, paid) | 202 s | $0.20 paid + ≈ $0.05 quest |
-| [The Last Loaf](https://media.pollinations.ai/8e18da37-8f57-47ad-b291-6384aaf49d57) | stills + narration (quest credit) | 91 s | ≈ $0.05 quest credit |
+| [The Keeper's Last Night](https://media.pollinations.ai/c7fbc1a3-b36b-4e4e-a251-f8275133afca) | stills + narration (quest credit) | 110 s | quest credit only |
+| [The Kite in the Flood](https://media.pollinations.ai/126c4f6d-563d-4f3e-b06b-a80992698627) | four generated clips (`--clips`, paid) | 146 s | $0.20 paid + quest credit |
 
-The self-checks and fixes are in [`runs/README.md`](runs/README.md): for example the check noticed the keeper was missing from a shot, regenerated it and re-checked.
+Each video has a title card, subtitles, crossfades and narration. The self-checks and fixes are in [`runs/README.md`](runs/README.md): with the final code the check noticed a missing honey extractor and a granddaughter without her veil, regenerated those two shots and passed on the next round.
 
 ## Skills and credits
 

@@ -1,0 +1,41 @@
+{
+ "model": "community/patbing/video-director",
+ "request": {
+  "input": "A lighthouse keeper's last night before the lamp is automated",
+  "stream": true
+ },
+ "httpStatus": 200,
+ "seconds": 110,
+ "status": "completed",
+ "usage": {
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "total_tokens": 0
+ },
+ "timeline": [
+  {
+   "seconds": 1.1,
+   "text": "Planning 4 shots…"
+  },
+  {
+   "seconds": 22.2,
+   "text": "\"The Keeper’s Last Night\" — Cinematic painterly realism, 35mm film-still texture, deep indigo sea and warm amber lamplight, soft grain, moody low-key lighting."
+  },
+  {
+   "seconds": 22.2,
+   "text": "Generating stills and narration…"
+  },
+  {
+   "seconds": 38.7,
+   "text": "Drawing the title and subtitles…"
+  },
+  {
+   "seconds": 52.2,
+   "text": "Rendering shots with FFmpeg…"
+  },
+  {
+   "seconds": 89.1,
+   "text": "Checking the cut (round 1)…"
+  }
+ ]
+}
