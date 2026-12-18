@@ -35,7 +35,9 @@ Everything is in [`agent.ts`](agent.ts). It uses only the runtime's `pollination
 
 ## Use it
 
-Call it like any text model. Add `--clips` to animate the shots with a paid video model.
+It is a hosted agent, not a web app: it runs on Pollinations and is called like any other model, from any Pollinations app or SDK where the user is signed in with Pollinations ("Bring your own pollen"), so each run is billed to whoever calls it. The agent never asks for, sees or stores a key; the runtime calls models and MCP servers with the caller's own permissions. Add `--clips` to animate the shots with a paid video model.
+
+From a script, with your own Pollinations key:
 
 ```bash
 curl https://gen.pollinations.ai/v1/responses \
