@@ -1,0 +1,41 @@
+{
+ "model": "community/patbing/video-director",
+ "request": {
+  "input": "A girl and her old robot dog search a flooded city for her lost red kite --clips",
+  "stream": true
+ },
+ "httpStatus": 200,
+ "seconds": 202,
+ "status": "completed",
+ "usage": {
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "total_tokens": 0
+ },
+ "timeline": [
+  {
+   "seconds": 0.8,
+   "text": "Planning 4 shots…"
+  },
+  {
+   "seconds": 19.4,
+   "text": "\"The Kite in the Flood\" — Cinematic storybook illustration, softly textured digital paint, cool teal and slate-blue palette with the red kite as a vivid accent, gentle overcast light and warm reflections."
+  },
+  {
+   "seconds": 19.4,
+   "text": "Generating stills and narration…"
+  },
+  {
+   "seconds": 35.4,
+   "text": "Animating stills with the clip model (paid credit)…"
+  },
+  {
+   "seconds": 68.8,
+   "text": "Rendering shots with FFmpeg…"
+  },
+  {
+   "seconds": 175.5,
+   "text": "Checking the cut (round 1)…"
+  }
+ ]
+}

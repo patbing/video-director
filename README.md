@@ -50,7 +50,15 @@ As a skill bundle for a coding harness: `npx skills add patbing/video-director` 
 
 See [`runs/`](runs). Each run folder has the full response (plan, generated FFmpeg filters, checks, fixes, media links), every API and MCP call with timing, and the cost.
 
-<!-- RUNS-TABLE -->
+![Contact sheet of The Kite in the Flood, one frame per shot](screenshot.png)
+
+| Video | Path | Hosted run | Cost |
+|---|---|---|---|
+| [The Last Turning](https://media.pollinations.ai/3c6796c1-330f-421f-a839-5c480cb09d2f) | stills + narration (quest credit) | 54 s | ≈ $0.02 quest credit |
+| [The Kite in the Flood](https://media.pollinations.ai/3ca583dc-6950-4ee9-b767-f1d027a3e8fd) | four generated clips (`--clips`, paid) | 202 s | $0.20 paid + ≈ $0.05 quest |
+| [The Last Loaf](https://media.pollinations.ai/8e18da37-8f57-47ad-b291-6384aaf49d57) | stills + narration (quest credit) | 91 s | ≈ $0.05 quest credit |
+
+The self-checks and fixes are in [`runs/README.md`](runs/README.md): for example the check noticed the keeper was missing from a shot, regenerated it and re-checked.
 
 ## Skills and credits
 

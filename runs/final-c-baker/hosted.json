@@ -1,0 +1,37 @@
+{
+ "model": "community/patbing/video-director",
+ "request": {
+  "input": "An old baker teaches her grandson to bake bread on the morning she retires",
+  "stream": true
+ },
+ "httpStatus": 200,
+ "seconds": 91,
+ "status": "completed",
+ "usage": {
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "total_tokens": 0
+ },
+ "timeline": [
+  {
+   "seconds": 0.7,
+   "text": "Planning 4 shots…"
+  },
+  {
+   "seconds": 14.8,
+   "text": "\"The Last Loaf\" — Cinematic storybook realism, warm amber and flour-white palette with soft dawn light, gentle shadows, and intimate bakery textures."
+  },
+  {
+   "seconds": 14.8,
+   "text": "Generating stills and narration…"
+  },
+  {
+   "seconds": 30.5,
+   "text": "Rendering shots with FFmpeg…"
+  },
+  {
+   "seconds": 67.8,
+   "text": "Checking the cut (round 1)…"
+  }
+ ]
+}
