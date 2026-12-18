@@ -1,0 +1,311 @@
+[
+ {
+  "kind": "pollinations",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "ms": 926
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 374
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 407
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 410
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/audio/speech",
+  "status": 200,
+  "ms": 446
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 449
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 713
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 930
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/images/generations",
+  "status": 200,
+  "ms": 1152
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 8640,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/4fa2e844f1cd5667621efe999e5e8b72de81012a19bc05608a78b9240921c336",
+    "https://media.pollinations.ai/a9a22bdf1af678d2e20b00fce4e0956ffa03164dc70e7d21b3f50c70a3fff8bf"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='min(zoom+0.001,1.18)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 11037,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/9cee9416d92b2882b9e4a7698edf5d9f8902fa7079359be3c8b9d33517a24bfd",
+    "https://media.pollinations.ai/2d3290f41167919b65c4c0dd8c05a446753ef14c15cd7f2fb1f87e67df0289c8"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='1.16':x='min(iw-iw/zoom,iw/2-(iw/zoom/2)+on*0.18)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 12019,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/ed8608dcc0c280ab3d63a87f473826e7c0342ca58449053b4abb4ed0970a621a",
+    "https://media.pollinations.ai/15c8733950f842273f0b0f46535f7eedf2d347dc239d6b3c701ad09654e4c29b"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='min(zoom+0.0007,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 12294,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/b2dcf2f9b6388fef90c9aa5411eac25ed6dc17a9f04e5b1b730a32e7de253b57",
+    "https://media.pollinations.ai/0ee3133b9b5d0704e006131515cb9b55a8799e862f8d916e9a9335a179ae3777"
+   ],
+   "args": [
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-vf",
+    "scale=2560:-2,zoompan=z='max(1.2-on*0.0007,1.0)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=25,format=yuv420p",
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-shortest"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 17119,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/220f79f2-6f1b-43dd-80f1-ea09327b08ec",
+    "https://media.pollinations.ai/3b7ae67d-57bf-4f92-ad72-7145a7c9b34b",
+    "https://media.pollinations.ai/116898d0-475b-4081-9ea7-02ec773a8b63",
+    "https://media.pollinations.ai/2fa3bfbe-4208-42c2-9c28-0809a3d59085"
+   ],
+   "args": [
+    "-i",
+    "input0",
+    "-i",
+    "input1",
+    "-i",
+    "input2",
+    "-i",
+    "input3",
+    "-filter_complex",
+    "[0:v][0:a][1:v][1:a][2:v][2:a][3:v][3:a]concat=n=4:v=1:a=1[v][a]",
+    "-map",
+    "[v]",
+    "-map",
+    "[a]",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-c:a",
+    "aac",
+    "-movflags",
+    "+faststart"
+   ],
+   "outputExtension": "mp4"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "probeMedia",
+  "status": 200,
+  "ms": 3803,
+  "args": {
+   "source": "https://media.pollinations.ai/a96891f2-f162-4196-b3ea-51d73bb34c4a"
+  }
+ },
+ {
+  "kind": "mcp",
+  "tool": "runFfmpeg",
+  "status": 200,
+  "ms": 10754,
+  "args": {
+   "sources": [
+    "https://media.pollinations.ai/220f79f2-6f1b-43dd-80f1-ea09327b08ec",
+    "https://media.pollinations.ai/3b7ae67d-57bf-4f92-ad72-7145a7c9b34b",
+    "https://media.pollinations.ai/116898d0-475b-4081-9ea7-02ec773a8b63",
+    "https://media.pollinations.ai/2fa3bfbe-4208-42c2-9c28-0809a3d59085"
+   ],
+   "args": [
+    "-ss",
+    "1",
+    "-i",
+    "input0",
+    "-ss",
+    "1",
+    "-i",
+    "input1",
+    "-ss",
+    "1",
+    "-i",
+    "input2",
+    "-ss",
+    "1",
+    "-i",
+    "input3",
+    "-filter_complex",
+    "[0:v]scale=640:360,trim=end_frame=1[f0];[1:v]scale=640:360,trim=end_frame=1[f1];[2:v]scale=640:360,trim=end_frame=1[f2];[3:v]scale=640:360,trim=end_frame=1[f3];[f0][f1][f2][f3]xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0[s]",
+    "-map",
+    "[s]",
+    "-frames:v",
+    "1"
+   ],
+   "outputExtension": "png"
+  }
+ },
+ {
+  "kind": "pollinations",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "ms": 11668
+ }
+]

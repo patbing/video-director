@@ -48,10 +48,15 @@ Vary the motion between shots (push in, pull out, pan). Keep each vf under 600 c
 
 const CHECK_PROMPT = `You check a rendered video against its plan. The image is a contact sheet:
 one frame from each shot, left to right, top to bottom, in shot order.
-Return JSON only: {"shots":[{"id": number, "ok": boolean, "problem": string, "fix": string}]}
-Mark a shot not ok when its frame is blank or black, shows garbled text or letters, misses the main
-subject of its "visual", breaks the shared style, or draws a character differently from the cast
-(age, face, hair, clothing) or from the other shots. "fix" is a corrected image prompt for that shot.`;
+Return JSON only: {"shots":[{"id": number, "ok": boolean, "problem": string, "fix": string, "note": string}]}
+Set "ok": false only for a fault a viewer would call a mistake:
+- the frame is blank, black or broken;
+- it shows garbled text, letters or watermarks;
+- the main subject of its "visual" is missing (a person, animal or object the shot is about);
+- a character clearly differs from the cast or from the other shots (age, face, hair, clothing);
+- the frame breaks the shared style (for example a photo among paintings).
+Differences in pose, props, weather, background details or composition are fine: put them in "note" and keep "ok": true.
+For a fault, "problem" names it and "fix" is a corrected image prompt for that shot.`;
 
 export default async function agent(runtime: Runtime) {
     const body = (await runtime.request.json()) as Record<string, unknown>;
@@ -172,7 +177,7 @@ async function inspect(rt: Runtime, final: string, shots: Shot[], style: string)
     const mechanical = { duration, hasAudio, ok: hasAudio && duration > shots.length * 3 };
     const shotsChecked = shots.map((s) => {
         const v = vision.shots.find((x: any) => Number(x.id) === s.id) ?? { ok: true, problem: "", fix: s.visual };
-        return { id: s.id, ok: Boolean(v.ok), problem: v.problem ?? "", fix: v.fix || s.visual };
+        return { id: s.id, ok: Boolean(v.ok), problem: v.problem ?? "", fix: v.fix || s.visual, note: v.note ?? "" };
     });
     return { mechanical, sheet, shots: shotsChecked };
 }

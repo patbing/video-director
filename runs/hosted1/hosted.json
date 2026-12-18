@@ -1,0 +1,45 @@
+{
+ "model": "community/patbing/video-director",
+ "request": {
+  "input": "A lighthouse keeper's last night before the lamp is automated",
+  "stream": true
+ },
+ "httpStatus": 200,
+ "seconds": 241,
+ "status": "completed",
+ "usage": {
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "total_tokens": 0
+ },
+ "timeline": [
+  {
+   "seconds": 0.9,
+   "text": "Planning 4 shots…"
+  },
+  {
+   "seconds": 22.3,
+   "text": "\"The Last Turning\" — Cinematic painterly realism, 16:9, slate-blue sea and weathered stone warmed by amber lamplight, soft atmospheric lighting and fine film grain."
+  },
+  {
+   "seconds": 22.3,
+   "text": "Generating stills and narration…"
+  },
+  {
+   "seconds": 47.3,
+   "text": "Rendering shots with FFmpeg…"
+  },
+  {
+   "seconds": 76.2,
+   "text": "Checking the cut (round 1)…"
+  },
+  {
+   "seconds": 140.8,
+   "text": "Checking the cut (round 2)…"
+  },
+  {
+   "seconds": 202.5,
+   "text": "Checking the cut (round 3)…"
+  }
+ ]
+}
